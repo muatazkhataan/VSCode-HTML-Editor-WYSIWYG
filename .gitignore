@@ -4,3 +4,4 @@ media/dist/
 # *.vsix
 .vscode-test/
 
+.DS_Store
