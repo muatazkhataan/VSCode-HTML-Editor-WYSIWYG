@@ -1,0 +1,6 @@
+{
+  "extension.displayName": "HTML WYSIWYG Editor",
+  "extension.description": "A fast visual HTML editor with bidirectional sync, RTL/LTR, and table and image tools",
+  "command.open.title": "WYSIWYG: Open HTML Visual Editor",
+  "config.defaultDirection.description": "Default text direction when the HTML file has no dir attribute"
+}

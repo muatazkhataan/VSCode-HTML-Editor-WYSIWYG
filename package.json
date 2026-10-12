@@ -1,9 +1,9 @@
 {
   "name": "vscode-html-wysiwyg",
-  "displayName": "HTML WYSIWYG Editor",
-  "description": "محرر HTML مرئي بسيط وسريع مع تزامن ثنائي الاتجاه ودعم CSS الخارجي",
+  "displayName": "%extension.displayName%",
+  "description": "%extension.description%",
   "publisher": "Courras",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/muatazkhataan/VSCode-HTML-Editor-WYSIWYG"
@@ -20,7 +20,7 @@
     "commands": [
       {
         "command": "wysiwyg.open",
-        "title": "WYSIWYG: Open HTML Visual Editor",
+        "title": "%command.open.title%",
         "icon": {
           "light": "resources/icon-light.svg",
           "dark": "resources/icon-dark.svg"
@@ -35,6 +35,21 @@
           "group": "navigation"
         }
       ]
+    },
+    "configuration": {
+      "title": "HTML WYSIWYG",
+      "properties": {
+        "wysiwyg.defaultDirection": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "ltr",
+            "rtl"
+          ],
+          "default": "auto",
+          "description": "%config.defaultDirection.description%"
+        }
+      }
     },
     "keybindings": [
       {
@@ -65,8 +80,9 @@
     ]
   },
   "scripts": {
-    "build": "esbuild src/extension.ts --bundle --platform=node --outfile=dist/extension.js --external:vscode --format=cjs",
-    "watch": "npm run build -- --watch",
+    "build": "node scripts/build.js",
+    "watch": "node scripts/build.js --watch",
+    "test": "tsx --test test/direction.test.ts test/htmlRebuild.test.ts",
     "vscode:prepublish": "npm run build"
   },
   "devDependencies": {
@@ -74,6 +90,7 @@
     "@types/vscode": "^1.90.0",
     "@vscode/vsce": "^3.6.2",
     "esbuild": "^0.25.11",
+    "tsx": "^4.19.2",
     "typescript": "^5.6.3"
   }
 }

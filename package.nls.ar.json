@@ -1,0 +1,6 @@
+{
+  "extension.displayName": "محرر HTML المرئي",
+  "extension.description": "محرر HTML مرئي سريع مع تزامن ثنائي الاتجاه ودعم RTL/LTR وأدوات الجداول والصور",
+  "command.open.title": "WYSIWYG: فتح محرر HTML المرئي",
+  "config.defaultDirection.description": "اتجاه النص الافتراضي عندما لا يحتوي ملف HTML على سمة dir"
+}

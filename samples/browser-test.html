@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تجربة محرر HTML المرئي</title>
+    <link rel="stylesheet" href="../media/styles.css">
+    <style>
+        html, body { height: 100%; }
+        .harness {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .harness-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            padding: 8px 12px;
+            background: #111;
+            color: #ccc;
+            border-bottom: 1px solid #333;
+            font-size: 13px;
+        }
+        .harness-bar button {
+            background: #0e639c;
+            color: #fff;
+            border: 0;
+            padding: 6px 10px;
+            cursor: pointer;
+        }
+        .harness-bar button.active { outline: 2px solid #75beff; }
+        .harness-status {
+            margin-inline-start: auto;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            color: #9cdcfe;
+        }
+        .harness .editor-container { flex: 1; }
+        #editor { max-width: 800px; margin: 0 auto; }
+    </style>
+    <script>
+        const samples = {
+            rtl: {
+                locale: 'ar',
+                direction: 'rtl',
+                html: `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><title>عيّنة عربية</title></head>
+<body>
+<h1>محرر HTML المرئي</h1>
+<p>يجب أن تُعرض هذه الصفحة من اليمين إلى اليسار. عدّل النص وأدرج جدولاً وصورة.</p>
+<p>يمكن خلط الاتجاه مع جملة إنجليزية <span dir="ltr">Hello world</span> داخل الفقرة.</p>
+</body>
+</html>`
+            },
+            ltr: {
+                locale: 'en',
+                direction: 'ltr',
+                html: `<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head><title>LTR sample</title></head>
+<body>
+<h1>Visual HTML editor</h1>
+<p>This English page should open left-to-right. Edit the text, insert a table, and resize an image.</p>
+<ul>
+<li>Paragraph direction can stay mixed with Arabic <span dir="rtl">مرحبا</span></li>
+<li>Document direction should remain LTR</li>
+</ul>
+</body>
+</html>`
+            },
+            nodir: {
+                locale: 'en',
+                direction: 'ltr',
+                html: `<!DOCTYPE html>
+<html lang="fr">
+<head><title>Sans dir</title></head>
+<body>
+<h1>Page sans attribut dir</h1>
+<p>Le français n'est pas une langue RTL, donc la direction détectée doit être LTR.</p>
+</body>
+</html>`
+            }
+        };
+
+        let current = 'rtl';
+        window.__lastUpdate = null;
+
+        window.acquireVsCodeApi = function () {
+            return {
+                postMessage: function (msg) {
+                    if (msg && msg.type === 'updateHtml') {
+                        window.__lastUpdate = msg.html;
+                        const status = document.getElementById('sync-status');
+                        if (status) {
+                            const hasRtl = /dir="rtl"/.test(msg.html);
+                            const hasLtr = /dir="ltr"/.test(msg.html);
+                            status.textContent = 'sync: ' + (hasRtl ? 'html[dir=rtl]' : hasLtr ? 'html[dir=ltr]' : 'no dir') + ' (' + msg.html.length + ' chars)';
+                        }
+                    }
+                    if (msg && msg.type === 'requestInit') {
+                        sendInit(current);
+                    }
+                },
+                getState: function () { return {}; },
+                setState: function () {}
+            };
+        };
+
+        function sendInit(name) {
+            current = name;
+            const sample = samples[name];
+            document.documentElement.lang = sample.locale === 'ar' ? 'ar' : 'en';
+            document.documentElement.dir = sample.locale === 'ar' ? 'rtl' : 'ltr';
+            document.querySelectorAll('[data-sample]').forEach(function (btn) {
+                btn.classList.toggle('active', btn.getAttribute('data-sample') === name);
+            });
+            window.postMessage({
+                type: 'init',
+                html: sample.html,
+                locale: sample.locale,
+                direction: sample.direction,
+                fileUri: 'file:///samples/' + name + '.html'
+            }, '*');
+        }
+
+        window.loadSample = sendInit;
+    </script>
+</head>
+<body>
+    <div class="harness">
+        <div class="harness-bar">
+            <strong>تجربة المحرر</strong>
+            <button data-sample="rtl" class="active" onclick="loadSample('rtl')">RTL عربي</button>
+            <button data-sample="ltr" onclick="loadSample('ltr')">LTR English</button>
+            <button data-sample="nodir" onclick="loadSample('nodir')">بدون dir</button>
+            <span id="sync-status" class="harness-status">في انتظار التزامن</span>
+        </div>
+        <div id="toolbar" class="toolbar"></div>
+        <div id="context-toolbar" class="context-toolbar hidden"></div>
+        <div class="editor-container">
+            <div id="editor" class="editor"></div>
+            <div id="editor-chrome" class="editor-chrome"></div>
+        </div>
+    </div>
+    <script src="../media/dist/webview.js"></script>
+</body>
+</html>

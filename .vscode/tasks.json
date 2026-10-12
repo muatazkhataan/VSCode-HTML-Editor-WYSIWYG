@@ -6,7 +6,7 @@
       "script": "build",
       "problemMatcher": [],
       "label": "npm: build",
-      "detail": "esbuild src/extension.ts --bundle --platform=node --outfile=dist/extension.js --external:vscode --format=cjs",
+      "detail": "node scripts/build.js",
       "group": {
         "kind": "build",
         "isDefault": true
@@ -17,9 +17,8 @@
       "script": "watch",
       "problemMatcher": [],
       "label": "npm: watch",
-      "detail": "npm run build -- --watch",
+      "detail": "node scripts/build.js --watch",
       "isBackground": true
     }
   ]
 }
-
